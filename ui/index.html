@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Relay Ratio | 中转站倍率检测</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">RR</span>
+        <div>
+          <strong>Relay Ratio</strong>
+          <span>中转站倍率检测</span>
+        </div>
+      </div>
+      <div class="local-state"><span class="state-dot"></span>本地运行</div>
+    </header>
+
+    <main class="shell">
+      <section class="workspace-panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">检测工作台</p>
+            <h1>验证中转站宣传倍率</h1>
+          </div>
+          <div id="runState" class="run-state">就绪</div>
+        </div>
+
+        <form id="checkForm" novalidate>
+          <div class="form-grid">
+            <label class="field span-2">
+              <span>中转站地址</span>
+              <input id="baseUrl" name="baseUrl" type="url" value="" placeholder="https://relay.example.com/v1" required>
+            </label>
+            <label class="field span-2">
+              <span>API Key <small>仅发送到本机检测进程</small></span>
+              <input id="apiKey" name="apiKey" type="password" autocomplete="off" placeholder="输入后不会写入报告">
+            </label>
+            <label class="field model-field">
+              <span>模型 ID</span>
+              <div class="input-action">
+                <input id="model" name="model" list="modelOptions" placeholder="点击获取模型或手动输入">
+                <button id="loadModels" class="input-action-button" type="button" title="从中转站加载模型">↻</button>
+              </div>
+              <datalist id="modelOptions"></datalist>
+              <small id="modelStatus" class="field-status">模型列表可选，也支持自定义 ID。</small>
+            </label>
+            <label class="field">
+              <span>宣传倍率 <small>真实探测必填</small></span>
+              <input id="multiplier" name="multiplier" type="number" min="0.000001" step="0.001" value="" placeholder="例如 0.089">
+            </label>
+            <label class="field">
+              <span>推理强度</span>
+              <select id="reasoningEffort" name="reasoningEffort">
+                <option value="none">none</option>
+                <option value="low">low</option>
+                <option value="medium">medium</option>
+                <option value="high">high</option>
+                <option value="xhigh" selected>xhigh</option>
+                <option value="max">max</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>重复次数</span>
+              <input id="repeats" name="repeats" type="number" min="1" max="10" step="1" value="2">
+            </label>
+          </div>
+
+          <div class="control-row">
+            <div class="control-group">
+              <span class="control-label">运行方式</span>
+              <div class="segmented" role="radiogroup" aria-label="运行方式">
+                <label><input type="radio" name="action" value="scan" checked><span>只读扫描</span></label>
+                <label><input type="radio" name="action" value="probe"><span>真实探测</span></label>
+              </div>
+            </div>
+            <label class="toggle-line">
+              <input id="sub2api" name="sub2api" type="checkbox" checked>
+              <span class="toggle-ui"></span>
+              <span>Sub2API 模式</span>
+            </label>
+            <label class="field compact-field">
+              <span>扣费数据</span>
+              <select id="balanceSource" name="balanceSource">
+                <option value="balance">余额差额</option>
+                <option value="actual-cost">累计实际扣费</option>
+              </select>
+            </label>
+          </div>
+
+          <details class="advanced">
+            <summary>安全与结算设置</summary>
+            <div class="advanced-grid">
+              <label class="field">
+                <span>请求超时（毫秒）</span>
+                <input id="timeoutMs" type="number" min="1000" max="120000" step="1000" value="60000">
+              </label>
+              <label class="field">
+                <span>结算等待（毫秒）</span>
+                <input id="settleTimeoutMs" type="number" min="0" max="60000" step="500" value="10000">
+              </label>
+              <label class="field">
+                <span>总扣费上限（USD）</span>
+                <input id="maxTotalCharge" type="number" min="0.000001" step="0.01" value="0.10">
+              </label>
+            </div>
+          </details>
+
+          <div id="probeConfirm" class="probe-confirm hidden">
+            <label class="confirm-line">
+              <input id="confirmCharge" type="checkbox">
+              <span>我确认这是自己拥有或明确获授权的账号，并允许发送真实扣费探测请求。</span>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <div id="formHint" class="form-hint">只读扫描不会发送模型生成请求。</div>
+            <button id="runButton" class="primary-button" type="submit"><span class="button-icon">▶</span>开始检测</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="guide-section">
+        <div class="guide-heading">
+          <p class="eyebrow">使用流程</p>
+          <h2>从只读扫描到真实验证</h2>
+        </div>
+        <ol class="guide-steps">
+          <li><strong>填写连接信息</strong><span>输入中转站地址和 API Key，点击模型 ID 旁的刷新按钮加载可用模型。</span></li>
+          <li><strong>确认宣传口径</strong><span>把中转站公开的倍率填入“宣传倍率”，例如 0.089；模型也可以手动输入。</span></li>
+          <li><strong>先做只读扫描</strong><span>扫描只请求模型列表和倍率信息，不会发送生成请求，也不会扣费。</span></li>
+          <li><strong>执行真实探测</strong><span>切换到真实探测，设置推理强度与超时，确认授权和扣费后运行。</span></li>
+          <li><strong>判断结果</strong><span>查看实测中位、偏差和 match/mismatch，再下载 JSON 或 Markdown 报告。</span></li>
+        </ol>
+      </section>
+
+      <section id="emptyState" class="empty-state">
+        <div class="empty-mark">+</div>
+        <h2>等待检测结果</h2>
+        <p>填写地址后加载模型，或直接输入模型 ID。</p>
+      </section>
+
+      <section id="resultSection" class="result-section hidden">
+        <div class="section-head result-head">
+          <div>
+            <p class="eyebrow">检测结果</p>
+            <h2 id="resultTitle">倍率报告</h2>
+          </div>
+          <div class="report-actions">
+            <button id="downloadJson" class="secondary-button" type="button"><span>↓</span>JSON</button>
+            <button id="downloadMarkdown" class="secondary-button" type="button"><span>↓</span>Markdown</button>
+          </div>
+        </div>
+
+        <div id="summaryGrid" class="summary-grid"></div>
+        <div id="verdict" class="verdict"></div>
+        <div id="scanTableWrap" class="table-wrap hidden"></div>
+        <div id="detailGrid" class="detail-grid"></div>
+        <div id="warnings" class="warnings hidden"></div>
+        <div id="samplesWrap" class="table-wrap hidden"></div>
+      </section>
+    </main>
+
+    <script src="/app.js" defer></script>
+  </body>
+</html>

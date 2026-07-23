@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.report.json
+*-report.md
+reports/
+.DS_Store
+Thumbs.db
+

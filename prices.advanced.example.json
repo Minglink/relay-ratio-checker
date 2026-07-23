@@ -1,0 +1,35 @@
+{
+  "currency": "USD",
+  "version": "example-1",
+  "asOf": "2026-01-01",
+  "currencyRatesToUsd": {
+    "CNY": 0.14
+  },
+  "aliases": {
+    "gpt-4o-latest": "gpt-4o"
+  },
+  "official": {
+    "gpt-4o": {
+      "model": "gpt-4o",
+      "input": 2.5,
+      "output": 10,
+      "cacheRead": 1.25,
+      "source": "official pricing snapshot",
+      "asOf": "2026-01-01",
+      "version": "example-1",
+      "unit": "per_1m_tokens"
+    }
+  },
+  "provider": {
+    "gpt-4o": {
+      "model": "gpt-4o",
+      "input": 5,
+      "output": 20,
+      "cacheRead": 2.5,
+      "source": "relay price sheet",
+      "asOf": "2026-01-01",
+      "version": "example-1",
+      "unit": "per_1m_tokens"
+    }
+  }
+}

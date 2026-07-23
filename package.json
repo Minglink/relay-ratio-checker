@@ -1,0 +1,23 @@
+{
+  "name": "relay-ratio-checker",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Local theoretical and measured token pricing ratio checker for OpenAI-compatible relays.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.tests.json --noEmit",
+    "test": "node --import tsx --test tests/model-normalize.test.ts tests/pricing.test.ts tests/sub2api.test.ts tests/probe.test.ts tests/protocol.test.ts tests/report.test.ts tests/statistics.test.ts tests/balance.test.ts tests/cli.e2e.test.ts",
+    "check": "tsx src/cli.ts",
+    "start": "node dist/cli.js",
+    "ui": "node scripts/relay-ratio-ui.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}
